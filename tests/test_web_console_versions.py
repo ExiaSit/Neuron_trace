@@ -18,8 +18,16 @@ from utils.case_worker import save_json
 
 
 class VersionTests(unittest.TestCase):
+    def setUp(self):
+        # Version routing can be tested without installing neighboring repositories.
+        original = Path.is_file
+        entries = {ROOT.parent/v/'web_console/runner.py' for v in ['v0.83','v0.83a']}
+        test = patch.object(Path,'is_file',lambda path: path in entries or original(path))
+        test.start()
+        self.addCleanup(test.stop)
+
     def test_version_enum_and_current_default(self):
-        self.assertEqual(parse_request({'ids':'42'})['method_version'], 'v0.83a')
+        self.assertEqual(parse_request({'ids':'42'})['method_version'], 'v0.83b')
         self.assertEqual(parse_request({'ids':'42','method_version':'v0.83'})['method_version'], 'v0.83')
         for v in ['../v0.82', '/tmp/x', '', None, [], {}]:
             with self.assertRaises(ValueError):parse_request({'ids':'42', 'method_version':v})
@@ -83,9 +91,9 @@ class ImportedTests(unittest.TestCase):
         self.assertIn('42:11',p['failed']);self.assertNotIn('42:11',p['completed'])
 
     def test_comparison_http_auth_scope_cell_and_symlink_boundaries(self):
-        server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.manager=self.manager
+        server=ThreadingHTTPServer(('localhost',0),Handler);server.manager=self.manager
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-        base=f'http://127.0.0.1:{server.server_port}'
+        base=f'http://localhost:{server.server_port}'
         def get(path,auth=True):
             return urlopen(Request(base+path,headers={'X-Control-Token':self.manager.token} if auth else {}))
         def file(path,cell='42',jid=None,scope='comparison'):

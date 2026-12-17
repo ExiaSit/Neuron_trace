@@ -1,11 +1,7 @@
 {
-  "version": "v0.83a",
-  "algorithm_revision": "multiaxis-overlapping-mip-20261025",
-  "packaged_on": "2026-10-20",
-  "timezone": "Asia/Shanghai",
+  "version": "v0.84",
+  "alias": "0.84c",
   "entry": "run_pipeline.py",
-  "scope": "V3D to final SWC",
-  "source_tree": "/data/disk/Neuron_trace/method/versions/v0.83-ring-guard-20261016",
-  "updated_on": "2026-10-25",
-  "base_commit": "d48644f"
+  "scope": "Registered raw crops and native section to physical 1 um SWC",
+  "weights": "models.sha256.json"
 }

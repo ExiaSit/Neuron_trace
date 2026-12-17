@@ -46,11 +46,11 @@ def main():
         actions.append(f'<h3>{cid}: {a["edge"]["parent_id"]} → {a["edge"]["child_id"]} / {a["status"]}</h3>'+ ' · '.join(links)+pre(a))
     local=''.join(f'<article><h3>{r["candidate_id"]} / 节点 {r["node_id"]}</h3><p>{html.escape(", ".join(r["sources"]))}；实际执行：{r["executed"]}</p><a href="{r["interactive"]}">局部原图交互</a> · <a href="index.html#case-{r["candidate_id"]}">模型输入/输出</a><a href="{r["image"]}"><img loading="lazy" src="{r["image"]}"></a></article>' for r in records)
     templates=''.join('<h3>'+html.escape(p.name)+'</h3>'+pre(p.read_text()) for p in sorted((run/'source/prompts').glob('*.txt')))
-    inp=report['input'];command=f'/home/pzy/anaconda3/envs/hb_seg/bin/python {ROOT}/tools/run_ownership_audit.py --cell {summary["cell"]} --swc {inp["swc"]} --run-name {parent.name} --workers {inp["workers"]}'
+    inp=report['input'];command=f'python3 {ROOT}/tools/run_ownership_audit.py --cell {summary["cell"]} --swc {inp["swc"]} --run-name {parent.name} --workers {inp["workers"]}'
     if inp['history']:command+=' --history '+inp['history']
     if inp['representative']:command+=' --representative '+str(inp['representative'])
-    command+=f'\n/home/pzy/anaconda3/envs/hb_seg/bin/python {ROOT}/tools/refine_ownership_conflicts.py --parent-run {parent} --run-name {run.name} --max-segment-reviews {read(run/"stage_identity.json")["maximum"]}'
-    command+=f'\n/home/pzy/anaconda3/envs/hb_seg/bin/python {ROOT}/tools/report_ownership_joint.py --run {run} --server-log {args.server_log.resolve()}\n/home/pzy/anaconda3/envs/hb_seg/bin/python {ROOT}/tools/build_audit_delivery.py --run {run} --browser-check'
+    command+=f'\npython3 {ROOT}/tools/refine_ownership_conflicts.py --parent-run {parent} --run-name {run.name} --max-segment-reviews {read(run/"stage_identity.json")["maximum"]}'
+    command+=f'\npython3 {ROOT}/tools/report_ownership_joint.py --run {run} --server-log {args.server_log.resolve()}\npython3 {ROOT}/tools/build_audit_delivery.py --run {run} --browser-check'
     command+='\n# 新的独立复现实验应更换两个 run-name 及对应 parent-run。原目录只支持严格指纹匹配的续跑。'
     doc='''<!doctype html><html lang="zh"><meta charset="utf-8"><title>Gemma 原图与双侧冲突复核</title><style>body{font:16px/1.6 system-ui;max-width:1400px;margin:32px auto;padding:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f2f4f6;padding:16px}img{max-width:100%}td,th{padding:8px 20px;border-bottom:1px solid #ddd}article{border-top:2px solid #ddd;margin-top:32px}</style>'''
     doc+=f'<h1>{summary["cell"]}：原图优先连接审核与双方局部段复核</h1><p><a href="delivery.html">逐病例证据导航</a> · <a href="diagnosis.json">完整诊断</a> · <a href="execution_plan.json">执行与影响审计</a> · <a href="joint_reviews.json">冲突前后结论</a> · <a href="vision_input_audit.json">实际视觉输入审计</a> · <a href="validation.json">结构检查</a></p>'

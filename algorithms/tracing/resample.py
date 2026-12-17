@@ -20,7 +20,7 @@ import pandas as pd
 from pipeline_config import PATHS
 
 
-DEFAULT_VAA3D = Path("/home/pzy/pzy/Vaa3D-x.1.1.4_Ubuntu/Vaa3D-x")
+DEFAULT_VAA3D = Path("Vaa3D-x")
 SWC_COLUMNS = ("#id", "type", "x", "y", "z", "r", "p")
 
 

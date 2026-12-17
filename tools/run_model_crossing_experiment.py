@@ -33,7 +33,7 @@ def request(site,folder,endpoint):
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--cell',default='97117');ap.add_argument('--input-run',required=True)
     ap.add_argument('--run-name',required=True);ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--resume',action='store_true')
-    ap.add_argument('--endpoint',default='http://127.0.0.1:18484');args=ap.parse_args()
+    ap.add_argument('--endpoint',default='http://localhost:18484');args=ap.parse_args()
     if not args.cell.isdigit() or Path(args.run_name).name!=args.run_name:ap.error('Invalid cell or run name')
     base=ROOT.parent/'test/0.84';out=base/'runs'/args.run_name;out.mkdir(parents=True,exist_ok=args.resume)
     src=Path(args.input_run)/f'swc/{args.cell}.swc';raw_path=base/f'data/inputs/raw/{args.cell}.tif'

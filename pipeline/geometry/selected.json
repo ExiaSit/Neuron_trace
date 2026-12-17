@@ -1,0 +1,9 @@
+{
+  "geometry_balanced": {
+    "family": "geometry",
+    "threshold": 0.4,
+    "downstream_cap_um": 60.0,
+    "chain_weight": 0.7,
+    "minimum_tip_um": 5.5
+  }
+}

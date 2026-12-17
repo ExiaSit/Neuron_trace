@@ -682,7 +682,6 @@ def load_metadata(meta_file_path):
 # =========================================================================
 if __name__ == "__main__":
     base_dir = BASE_DIR
-    # base_dir = "/data/disk2/B4.5"
     img_dir = PATHS["image_1um_dir"]
     mask_dir = PATHS["merged_mask_dir"]
     swc_dir = PATHS["trace_swc_dir"]

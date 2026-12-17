@@ -18,7 +18,7 @@ from urllib.parse import parse_qs, unquote, urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from web_console.runner import STAGES, ROOT, parse_request
+from web_console.runner import STAGES, ROOT, parse_request, console_config
 from web_console.versions import METHODS, DEFAULT_METHOD, method_root, runner_entry, stage_names, preflight_request as preflight
 from web_console.artifact_metadata import with_storage_paths
 from web_console.vaa3d import launch_bundle
@@ -29,8 +29,8 @@ from web_console.sample_status import sample_status
 
 STATIC=Path(__file__).parent/'static'
 READABLE={'.png','.jpg','.jpeg','.webp','.swc','.eswc','.tif','.tiff','.json','.log','.txt','.csv'}
-HISTORY=Path('/media/pzy/U-Disk2/human_reconstruction/v0.83-ring-guard-20261016')
-BROWSE_ROOTS=[Path('/data'),Path('/mnt'),Path('/media'),Path.home()]
+HISTORY=ROOT/'local/history'
+BROWSE_ROOTS=[ROOT/'data',ROOT/'outputs']
 
 
 def browse_directory(value='',kind='directory',query='',offset=0,roots=None):
@@ -279,9 +279,9 @@ class Handler(BaseHTTPRequestHandler):
         if path in ('/','/index.html','/app.js','/pruning.js','/picker.js','/resources.js','/vaa3d.js','/style.css'):
             return self.file(STATIC/('index.html' if path=='/' else path.lstrip('/')))
         if path=='/api/bootstrap':
-            cfg=json.loads((ROOT/'config.example.json').read_text())
+            cfg=console_config()
             defaults=dict(metadata_file=cfg['metadata_file'],v3d_root=cfg['v3d_root'])
-            defaults_path=ROOT/'web_console/input_defaults.json'
+            defaults_path=ROOT/'web_console/input_defaults.local.json'
             if defaults_path.is_file():defaults.update(json.loads(defaults_path.read_text()))
             return self.json(dict(methods=[dict(id=k,label=v['label'],description=v.get('description',''),stages=stage_names(k,STAGES)) for k,v in METHODS.items()],default_method=DEFAULT_METHOD,stages=STAGES,input_defaults=defaults,metadata_file=cfg['metadata_file'],v3d_root=cfg['v3d_root'],
                                   revision=cfg['method_revision'],history_available=HISTORY.is_dir(),
@@ -375,7 +375,7 @@ class Handler(BaseHTTPRequestHandler):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--host',default='127.0.0.1');ap.add_argument('--port',type=int,default=8766)
+    ap=argparse.ArgumentParser();ap.add_argument('--host',default='localhost');ap.add_argument('--port',type=int,default=8766)
     ap.add_argument('--state-root',type=Path,default=ROOT.parent/'results/v083-console')
     args=ap.parse_args();manager=Manager(args.state_root)
     server=ThreadingHTTPServer((args.host,args.port),Handler);server.manager=manager

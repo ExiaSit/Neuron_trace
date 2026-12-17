@@ -4,13 +4,13 @@
 
 Gemma 原图优先连接审核（离线实验入口）
 
-输出仅写入 /data/disk/Neuron_tracing_method/test/0.84/runs/<run-name>/。
+输出仅写入 ../test/0.84/runs/<run-name>/。
 输入必须是对应样本的模型介入前 v0.84 SWC，不能把已被 Gemma 剪过的结果当基线。
 基础剪枝不在本入口重跑；原来的 <7.75 µm 前置、局部连接、胞体清理/重连、
 其他胞体进入、近点合并和 Zigzag 的代码不变。
 
 本轮实测服务启动方式（需要当前端口空闲；不要重复启动已在使用的服务）：
-/data/disk/Neuron_tracing_method/test/0.84/runtime/start_gemma.sh \
+../test/0.84/runtime/start_gemma.sh \
   --ctx-size 32768 --parallel 2 --reasoning-budget 512 \
   --image-min-tokens 1120 --no-context-shift --verbose
 两个槽各 16384 上下文。原脚本仍提供 image-max-tokens=1120、batch=2048、
@@ -18,11 +18,11 @@ mtmd-batch-max-tokens=1120。视觉网格取整后实际 token 数可能略超�
 查看原始日志和 vision_input_audit.json，不把参数上限当成实际编码数量。
 
 97117：
-/home/pzy/anaconda3/envs/hb_seg/bin/python \
-  /data/disk/Neuron_tracing_method/v0.84/tools/run_ownership_audit.py \
+python3 \
+  ./tools/run_ownership_audit.py \
   --cell 97117 \
-  --swc /data/disk/Neuron_tracing_method/test/0.84/runs/20261110_97117_current_v084_parallel/swc/97117.swc \
-  --history /data/disk/Neuron_tracing_method/test/0.84/runs/20261111_97117_global_soma_v3_checked \
+  --swc ../test/0.84/runs/20261110_97117_current_v084_parallel/swc/97117.swc \
+  --history ../test/0.84/runs/20261111_97117_global_soma_v3_checked \
   --run-name 20261111_97117_raw_audit_v4 --workers 2
 首次独立复现应换新的 run-name；同目录只允许输入、模板、源码及运行身份一致的续跑。
 --limit N：只审核下一批 N 个未完成病例，不导出剪枝 SWC。
@@ -54,9 +54,9 @@ other_soma_id 可以为空；连接可疑与身份归属是不同问题。
 原父节点映射保存在对应 *_original_parents.json。不自动重连。
 
 报告生成：
-/home/pzy/anaconda3/envs/hb_seg/bin/python tools/report_ownership_audit.py \
+python3 tools/report_ownership_audit.py \
   --run <实验绝对路径> --server-log <实际 llama.cpp 日志>
-/home/pzy/anaconda3/envs/hb_seg/bin/python tools/build_audit_delivery.py \
+python3 tools/build_audit_delivery.py \
   --run <实验绝对路径> --browser-check
 入口 delivery.html：全部原图、实际请求/响应、动作和组件链接。
 report.html：整体与局部对照、两套提示词全文、冲突结果。
@@ -68,9 +68,9 @@ report.html：整体与局部对照、两套提示词全文、冲突结果。
 双方局部段复核与最终交付（v4_joint）
 
 原图审核完成后，还必须运行下面这一阶段才能把结果作为本轮最终输出：
-/home/pzy/anaconda3/envs/hb_seg/bin/python \
-  /data/disk/Neuron_tracing_method/v0.84/tools/refine_ownership_conflicts.py \
-  --parent-run /data/disk/Neuron_tracing_method/test/0.84/runs/20261111_97117_raw_audit_v4 \
+python3 \
+  ./tools/refine_ownership_conflicts.py \
+  --parent-run ../test/0.84/runs/20261111_97117_raw_audit_v4 \
   --run-name 20261111_97117_raw_audit_v4_joint --max-segment-reviews 12
 
 它核对父实验的输入、元数据、实现、展开提示词和每张实际输入图片的哈希；
@@ -84,11 +84,11 @@ report.html：整体与局部对照、两套提示词全文、冲突结果。
 有效 SWC，并明确记录零动作，不为追求删除数量降低执行条件。
 
 最终报告命令：
-/home/pzy/anaconda3/envs/hb_seg/bin/python \
-  /data/disk/Neuron_tracing_method/v0.84/tools/report_ownership_joint.py \
+python3 \
+  ./tools/report_ownership_joint.py \
   --run <最终 *_joint 目录> --server-log <实际 llama.cpp 日志>
-/home/pzy/anaconda3/envs/hb_seg/bin/python \
-  /data/disk/Neuron_tracing_method/v0.84/tools/build_audit_delivery.py \
+python3 \
+  ./tools/build_audit_delivery.py \
   --run <最终 *_joint 目录> --browser-check
 
 model_request_refs.json 连接父实验与新阶段的不可变请求。所有实际发送的提示词、
@@ -96,9 +96,9 @@ model_request_refs.json 连接父实验与新阶段的不可变请求。所有�
 目标/候选胞体；这是人工检查工具，不冒充额外的模型视觉输入。
 
 三样本复现配置与顺序驱动：
-/data/disk/Neuron_tracing_method/test/0.84/runs/20261111_gemma_audit_v4_runtime/suite_config.json
-/home/pzy/anaconda3/envs/hb_seg/bin/python \
-  /data/disk/Neuron_tracing_method/v0.84/tools/run_ownership_audit_suite.py --config <配置文件>
+../test/0.84/runs/20261111_gemma_audit_v4_runtime/suite_config.json
+python3 \
+  ./tools/run_ownership_audit_suite.py --config <配置文件>
 配置中的 97117 要求上面的完整父实验已经结束；60003、89074 为各 8 个位置的
 代表性检查。独立重跑要更换配置里的 parent_run、final_run，并先运行新的 97117 父实验。
 最后运行 tools/validate_ownership_audit_suite.py --config <配置文件> 校验实际导出物。

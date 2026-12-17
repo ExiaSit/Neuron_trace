@@ -135,7 +135,7 @@ def export(out,parent,report,tree,raw,args):
     print(json.dumps(summary,ensure_ascii=False),flush=True)
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--parent-run',type=Path,required=True);ap.add_argument('--run-name',required=True);ap.add_argument('--endpoint',default='http://127.0.0.1:18484');ap.add_argument('--max-segment-reviews',type=int,default=12);args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--parent-run',type=Path,required=True);ap.add_argument('--run-name',required=True);ap.add_argument('--endpoint',default='http://localhost:18484');ap.add_argument('--max-segment-reviews',type=int,default=12);args=ap.parse_args()
     if Path(args.run_name).name!=args.run_name:ap.error('Invalid run name')
     parent=args.parent_run.resolve();parent_report=check_parent(parent);out=BASE/'runs'/args.run_name;out.mkdir(parents=True,exist_ok=True)
     args.cell=parent_report['input']['cell'];args.target_info=parent_report['target'];runtime=runner.runtime_identity(args.endpoint)

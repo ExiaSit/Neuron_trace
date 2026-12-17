@@ -88,7 +88,7 @@ def main():
                                metadata_path=str(meta_path),copy_manifest=str(provenance_path),
                                metadata_sha256=hashlib.sha256(meta_path.read_bytes()).hexdigest(),
                                copy_manifest_sha256=hashlib.sha256(provenance_path.read_bytes()).hexdigest(),
-                               source_root=provenance.get('source_root','/data/disk/C6.0/v0.83b'),
+                               source_root=provenance.get('source_root','./local/source_v083b'),
                                source_sha256=snapshots,scope='pruning only; frozen v0.83b upstream input',output_root=str(out),
                                previous_run=str(previous) if previous else None))
     sys.modules['pipeline_config']=types.SimpleNamespace(BASE_DIR=out,PATHS={});mod=load_module('prune')

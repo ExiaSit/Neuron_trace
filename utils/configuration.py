@@ -19,7 +19,7 @@ def load_config(path):
         model['results']=absolute(model['results'])
     cfg.setdefault('method_version','v0.83a')
     cfg.setdefault('method_revision','base-pruning-restored-gemma-soma-seeds-20261112')
-    cfg.setdefault('gemma_endpoint','http://127.0.0.1:18484')
+    cfg.setdefault('gemma_endpoint','http://localhost:18484')
     from algorithms.mask_repair.multiscale_mip import configuration
     cfg['mask_mip']=configuration(cfg.get('mask_mip', {}))
     cfg['direct_inputs']=True

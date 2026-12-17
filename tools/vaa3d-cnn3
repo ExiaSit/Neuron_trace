@@ -1,0 +1,51 @@
+#!/usr/bin/env python3
+"""Target APP2 launcher for the validated Linux x86-64 vn2 build only."""
+import hashlib
+import os
+from pathlib import Path
+import platform
+import shutil
+import sys
+
+# The CLI of this specific build does not expose cnn_type. Only adjust the
+# in-memory APP2 parameter of our own child. Never modify the installed plugin.
+VN2 = "3218a9344d0d381465f6e3873ac995eb715da78a0e25160790a09e86895da2ae"
+
+
+def main():
+    if (platform.system(), platform.machine()) != ("Linux", "x86_64"):
+        raise RuntimeError("Use a native cnn_type=3 APP2 launcher on this platform")
+    app = Path(os.environ["V084_NEIGHBOR"]).resolve(strict=True)
+    plugin = app.parent / "plugins/neuron_tracing/Vaa3D_Neuron2/libvn2.so"
+    if hashlib.sha256(plugin.read_bytes()).hexdigest() != VN2:
+        raise ValueError(
+            "Unsupported vn2 build. Supply an APP2 launcher with native cnn_type=3."
+        )
+    gdb = shutil.which("gdb")
+    if not gdb:
+        raise FileNotFoundError("gdb")
+    if sys.argv[1:] == ["--check"]:
+        return
+    os.environ.pop("LD_LIBRARY_PATH", None)
+    script = Path(__file__).with_name("app2_cnn3.gdb")
+    os.execv(
+        gdb,
+        [
+            gdb,
+            "-nx",
+            "-q",
+            "-batch",
+            "-return-child-result",
+            "-ex",
+            "set environment LD_LIBRARY_PATH " + str(app.parent),
+            "-x",
+            str(script),
+            "--args",
+            str(app),
+            *sys.argv[1:],
+        ],
+    )
+
+
+if __name__ == "__main__":
+    main()

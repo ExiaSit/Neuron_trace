@@ -4,14 +4,14 @@
 暂停/立即停止/续跑，以及按 neuron 查看阶段日志、图片和 SWC。
 这是重建与模型推理入口，不包含 nnUNet 模型训练。
 
-访问：<http://10.133.59.18:8766/>。原只读图库仍在 8765 端口。
+历史工作台仅用于旧版。复制 legacy.example.json 为 legacy.local.json 并填写本地依赖。默认只在 localhost 监听。
 
 ## 首次使用
 
 1. 在服务器读取控制口令：
 
    ```bash
-   cat /data/disk/Neuron_tracing_method/results/v083-console/control-token
+   cat ./outputs/console/control-token
    ```
 
 2. 打开网页，粘贴口令并连接。口令仅保存在服务器的 0600 文件和浏览器
@@ -28,7 +28,7 @@
 - 每个输入路径旁都有“浏览服务器”按钮；先连接工作台再打开。
 - 元数据入口选择 CSV 文件，其他入口选择文件夹。文件夹单击进入，CSV 单击选中，
   再点击底部确认按钮填入原表单；取消不会改动原输入。
-- 可从 `/data`、`/mnt`、`/media`、`/home/pzy` 开始，通过目录层级、上级按钮或
+- 可从 `data` 和 `outputs` 开始，通过目录层级、上级按钮或
   地址栏跳转。打开已有 CSV 路径时自动进入它的目录并选中该文件。
 - 搜索按当前目录中的名称过滤，不递归搜索整个磁盘；每页最多 100 项。
   目录模式只列文件夹，即使没有子目录也可选择当前目录。
@@ -39,7 +39,7 @@
 每个实验使用独立目录：
 
 ```text
-/data/disk/Neuron_tracing_method/results/v083-console/jobs/<job-id>/
+./outputs/console/jobs/<job-id>/
   job.json             # 不变的请求、输入清单和代码指纹
   config.json          # 本次运行配置
   progress.json        # 当前阶段、完成记录与失败原因
@@ -102,7 +102,7 @@ mask 和胞体辅助输入原位读取；v0.83a 修复前另将原始 mask 独�
 - 网页执行器保留调试中间文件，磁盘使用量会随实验增加。没有自动删除旧实验。
 - 网页的新区间执行器独立于 run_pipeline.py；旧 CLI 仍保留原 --start/--stop 范围。
   不要在同一网页实验目录并行运行旧批处理入口。
-- 分割模型与外部程序使用 config.example.json 的受控配置；网页不能传入任意命令
+- 分割模型与外部程序使用 web_console/legacy.local.json 的受控配置；网页不能传入任意命令
   或替换可执行程序。GPU 编号可选。模型部署路径变化由服务器管理员修改模板。
 
 ## 服务管理
@@ -115,26 +115,26 @@ systemctl --user stop neuron-v083-console.service
 ```
 
 停止或重启服务会终止其计算子进程。安装文件位于
-web_console/neuron-v083-console.service，部署到 ~/.config/systemd/user/。
+web_console/neuron-v083-console.service.example，部署到 ~/.config/systemd/user/。
 服务已启用用户会话自启动，是否在无登录时启动取决于本机用户 linger 设置。
-绑定 0.0.0.0:8766 供内网使用；这是 HTTP 内网服务，不应直接暴露到公网。
+仅在可信本地环境运行。
 默认 MemoryHigh=96G、MemoryMax=128G，超大图像需结合机器资源调整服务限制。
 
 独立启动（不要与同一状态目录的现有服务同时运行）：
 
 ```bash
-cd /data/disk/Neuron_tracing_method/v0.83a
-/home/pzy/anaconda3/envs/hb_seg/bin/python -m web_console.server \
-  --host 127.0.0.1 --port 8766 \
-  --state-root /data/disk/Neuron_tracing_method/results/v083-console
+cd .
+python3 -m web_console.server \
+  --host localhost --port 8766 \
+  --state-root ./outputs/console
 ```
 
 ## 验证
 
 ```bash
-cd /data/disk/Neuron_tracing_method/v0.83a
+cd .
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  /home/pzy/anaconda3/envs/hb_seg/bin/python -m unittest discover -s tests -v
+  python3 -m unittest discover -s tests -v
 node --check web_console/static/app.js
 ```
 
@@ -156,8 +156,8 @@ node --check web_console/static/app.js
 
 最终比较增加旧版 APP2、当前 APP2 和两者叠加。配置 previous_app2_dirs 按目录顺序
 精确匹配 ID.swc 或 image_ID.swc，不会把 116984 当作 16984；第一份匹配结果优先。
-网页可通过“旧版 APP2 目录”选择服务器目录覆盖默认列表，留空使用 config.example.json。
-默认列表从 C6.0、B4.5 等 trace_app2/down_sampled_swcs_app2 目录查找。
+网页可通过“旧版 APP2 目录”选择服务器目录覆盖默认列表，留空使用 web_console/legacy.local.json。
+旧版 APP2 目录默认留空。
 previous_app2_coordinates 默认为 native，即旧 Vaa3D 原生零起点坐标，仅在绘图内存中
 执行 y=height-1-y；已带 app2_native_to_image_zero_based_v2 或
 archived_app2_native_to_image_zero_based_v1 标记的文件直接使用图像坐标。
@@ -180,10 +180,10 @@ pruning_reasons.json 和 logs/ID/pruning-audit.json 的 final_short_leaf_audit
 
 ```bash
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-/home/pzy/anaconda3/envs/hb_seg/bin/python -m utils.backfill_diagnostics \
+python3 -m utils.backfill_diagnostics \
   --spec /absolute/job/reconstruction/manifests/16984.json \
-  --previous-app2-dir /data/disk/C6.0/trace_app2/down_sampled_swcs_app2 \
-  --previous-app2-dir /data/disk2/B4.5/trace_app2/down_sampled_swcs_app2 \
+  --previous-app2-dir ./local/previous_app2 \
+  --previous-app2-dir ./local/previous_app2_extra \
   --replay-continuation
 ```
 
@@ -213,9 +213,9 @@ v0.83a 的 Mask 修复使用三方向、重叠、多厚度 MIP；该选择不额
 已完成的配对实验可由管理员注册为两个只读实验：
 
 ```bash
-/home/pzy/anaconda3/envs/hb_seg/bin/python -m web_console.import_comparison \
-  --state-root /data/disk/Neuron_tracing_method/results/v083-console \
-  --cohort-root /home/pzy/neuron_validation/v083a_mip_300_20261025
+python3 -m web_console.import_comparison \
+  --state-root ./outputs/console \
+  --cohort-root ./local/cohort
 ```
 
 该命令幂等，不复制或修改原结果；reconstruction/ 链接至已有输出。

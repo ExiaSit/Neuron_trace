@@ -28,7 +28,7 @@ def run_branchwalk_experiment(spec):
     p=setup_config(spec);cid=str(spec['id']);cfg=spec['config']
     name=cfg.get('gemma_run_name') or (cid+'_soma_branchwalk_'+spec['fingerprint'][:12])
     experiment=Path(__file__).resolve().parent.parent/'test/0.84/runs'/name
-    summary=branchwalk(cid,p['resampled'],p['raw'],spec['metadata'],experiment,cfg.get('gemma_endpoint','http://127.0.0.1:18484'))
+    summary=branchwalk(cid,p['resampled'],p['raw'],spec['metadata'],experiment,cfg.get('gemma_endpoint','http://localhost:18484'))
     if summary.get('incomplete'):raise RuntimeError('Incomplete Gemma traversal; no final output')
     shutil.copy2(experiment/'swc'/f'{cid}.swc',p['final'])
     check_swc(p['final'])

@@ -121,20 +121,30 @@ def skeleton_with_soma(mask, soma, seed_xyz, soma_opening_radius=3,
     return skeleton, soma, merged, audit
 
 
-def load_segmented_soma(shape, seed_xyz, json_path, mask_path):
+def load_segmented_soma(shape, seed_xyz, json_path, mask_path, *, raw_path=None, crop_path=None):
     """Place only the seed's segmented component in 1-um image ZYX space.
 
-    Crop metadata is ZXY, whereas TIFF arrays are ZYX. Use the recorded origin
-    and actual TIFF dimensions (historical crop end bounds differ by a voxel).
+    Native crops use array order ZYX. Some imported crops declare ZXY.
+    Use the saved intensity crop to resolve ambiguous prepared metadata.
     Never infer a replacement soma from intensity or snap to a nearby cell.
     """
-    bounds = json.loads(Path(json_path).read_text())['bounds_1um_zxy']
+    metadata = json.loads(Path(json_path).read_text())
+    bounds = metadata['bounds_1um_zxy']
     if len(bounds) != 6 or not np.isfinite(bounds).all() or not np.equal(bounds, np.rint(bounds)).all():
         raise ValueError('Soma crop bounds must be six integer 1-um coordinates')
-    origin = np.array([bounds[0], bounds[4], bounds[2]], dtype=int)
     crop = tifffile.imread(mask_path) > 0
     if crop.ndim != 3:
         raise ValueError('Soma segmentation must be a 3-D ZYX TIFF')
+    from algorithms.tracing.soma_root_topology import registered_origin
+    raw_path = raw_path or metadata.get('source_file')
+    if not metadata.get('bounds_order') and not metadata.get('source_file') and not (raw_path and Path(raw_path).is_file()):
+        # Segmentation-only callers supplying the original ZXY import format.
+        metadata = dict(metadata, bounds_order='ZXY')
+    spec = dict(soma_json=json_path, raw=raw_path, crop=crop_path)
+    origin_xyz, registration = registered_origin(spec, metadata, np.array(bounds, dtype=int), crop.shape)
+    if origin_xyz is None:
+        raise ValueError(f'Could not register soma crop: {registration}')
+    origin = origin_xyz[::-1]
     seed = np.rint(seed_xyz).astype(int)[::-1]
     local = seed-origin
     if (np.any(seed < 0) or np.any(seed >= shape) or
@@ -152,7 +162,7 @@ def load_segmented_soma(shape, seed_xyz, json_path, mask_path):
     soma = np.zeros(shape, bool)
     soma[dst] = component[src]
     report = dict(source='segmentation', source_path=str(mask_path),
-                  crop_json=str(json_path), origin_zyx=origin.tolist(),
+                  crop_json=str(json_path), origin_zyx=origin.tolist(), **registration,
                   crop_shape_zyx=list(crop.shape), component_id=selected,
                   component_count=int(count), voxels=int(soma.sum()),
                   clipped_outside_image_voxels=int(component.sum()-soma.sum()),
@@ -198,7 +208,7 @@ def prepare_input(spec, paths, seed_xyz):
     source = spec['config'].get('app2_soma_source', 'segmentation')
     if source == 'segmentation':
         measured, soma_report = load_segmented_soma(mask.shape, seed_xyz,
-            paths['soma_json'], paths['soma_mask'])
+            paths['soma_json'], paths['soma_mask'], raw_path=paths.get('raw'), crop_path=spec.get('crop'))
         skeleton, soma, merged, audit = skeleton_with_segmented_soma(mask, measured, seed_xyz)
     elif source == 'measured':
         from algorithms.mask_repair.guarded_continuation import target_body

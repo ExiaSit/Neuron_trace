@@ -16,7 +16,7 @@ PROMPT='''Independently inspect the clean microscopy images around the red X. Cy
 
 def main():
     ap=argparse.ArgumentParser();ap.add_argument('--source-run',required=True);ap.add_argument('--run-name',required=True)
-    ap.add_argument('--endpoint',default='http://127.0.0.1:18484');ap.add_argument('--resume',action='store_true');args=ap.parse_args()
+    ap.add_argument('--endpoint',default='http://localhost:18484');ap.add_argument('--resume',action='store_true');args=ap.parse_args()
     if Path(args.run_name).name!=args.run_name:ap.error('Invalid run name')
     source=Path(args.source_run);base=ROOT.parent/'test/0.84';out=base/'runs'/args.run_name
     first=json.loads((source/'diagnosis.json').read_text())

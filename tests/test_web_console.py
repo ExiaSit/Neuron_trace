@@ -100,7 +100,13 @@ class ConsoleTests(unittest.TestCase):
         upstream=self.root/'upstream';source=upstream/'gcut_output/selected_for_pruning/42.swc'
         source.parent.mkdir(parents=True);source.write_text('1 1 8 8 6 1 -1\n2 3 9 8 6 1 1\n')
         self.body.update(start=10,stop=10,upstream_root=str(upstream))
-        job=self.make_job();before=source.read_bytes()
+        with patch('web_console.runner.console_config') as config:
+            # The stage below is mocked. Only the preflight executable check needs a file.
+            from web_console.runner import ROOT
+            config.return_value = dict(json.loads((ROOT/'web_console/legacy.example.json').read_text()),
+                                       vaa3d_resample=sys.executable,python_executable=sys.executable)
+            job=self.make_job()
+        before=source.read_bytes()
         # Mock the native resampler only; exercise imports, range dispatch and checkpoints.
         def stage(command,**kwargs):
             spec=json.loads(Path(command[3]).read_text())
@@ -115,9 +121,9 @@ class ConsoleTests(unittest.TestCase):
         self.assertEqual(copied.read_bytes(),before)
 
     def test_http_auth_origin_and_path_boundary(self):
-        server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.manager=self.manager
+        server=ThreadingHTTPServer(('localhost',0),Handler);server.manager=self.manager
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-        url=f'http://127.0.0.1:{server.server_port}'
+        url=f'http://localhost:{server.server_port}'
         try:
             with urlopen(url+'/') as r:self.assertIn(b'Neuron Trace',r.read())
             with self.assertRaises(HTTPError) as cm:urlopen(url+'/api/jobs')

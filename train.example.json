@@ -1,0 +1,15 @@
+{
+  "output": "./training/run-01",
+  "train": [
+    {"section": "./data/train/reconstruction",
+     "references": [
+       {"cell_id": 1, "manual_um": "./data/train/1.swc", "bbox_um": [[0,0,0],[500,500,200]]},
+       {"cell_id": 2, "manual_um": "./data/train/2.swc"}
+     ]}
+  ],
+  "val": [
+    {"section": "./data/val/reconstruction",
+     "references": [{"cell_id": 3, "manual_um": "./data/val/3.swc"}]}
+  ],
+  "test_ids": [4]
+}

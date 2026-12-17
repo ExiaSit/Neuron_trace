@@ -75,9 +75,9 @@ python tools/report_gemma_seed_downstream.py <new_{cell}_downstream_run_absolute
 python tools/compare_soma_seed_markers.py <new_{cell}_downstream_run_absolute_path>
 ''')
     save(out/'comparison.json',dict(cells=records,biological_accuracy_evaluated=False))
-    launch='/data/disk/Neuron_tracing_method/test/0.84/runtime/start_gemma.sh --ctx-size 16384 --parallel 1 --n-gpu-layers 54 --batch-size 1280 --ubatch-size 1280 --threads 16 --reasoning-budget 256 --image-min-tokens 1120 --no-context-shift --verbose'
+    launch='../test/0.84/runtime/start_gemma.sh --ctx-size 16384 --parallel 1 --n-gpu-layers 54 --batch-size 1280 --ubatch-size 1280 --threads 16 --reasoning-budget 256 --image-min-tokens 1120 --no-context-shift --verbose'
     commands.insert(0,'# Start the existing model in a separate terminal (no reinstall):\nGEMMA_REQUIRED_FREE_MIB=21000 '+launch+'\n# Record a separate server log or byte range for each cell, then audit with tools/validate_gemma_soma_seed_run.py.\n# The batch server was stopped after all 238 requests to release GPU memory.\n')
-    (out/'REPRODUCE.txt').write_text('Repository: /data/disk/Neuron_tracing_method/v0.84\nPython: /home/pzy/anaconda3/envs/hb_seg/bin/python\nEnvironment: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 RECONNECT_COMPUTE_BACKEND=cpu MPLCONFIGDIR=/tmp/neuron_soma_mpl\nNo nnU-Net or APP2 rerun. Frozen inputs and hashes per downstream run.json. Exact batch commands: run_suite.py and suite.log. Server command: seed runtime.json; server_log_segment.json records actual log byte ranges.\n\n'+'\n'.join(commands))
+    (out/'REPRODUCE.txt').write_text('Repository: .\nPython: python3\nEnvironment: OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 RECONNECT_COMPUTE_BACKEND=cpu MPLCONFIGDIR=/tmp/neuron_soma_mpl\nNo nnU-Net or APP2 rerun. Frozen inputs and hashes per downstream run.json. Exact batch commands: run_suite.py and suite.log. Server command: seed runtime.json; server_log_segment.json records actual log byte ranges.\n\n'+'\n'.join(commands))
     rows=[];sections=[]
     for r in records:
         cell=r['cell'];s=r['soma'];prefix='../'+Path(r['downstream_run']).name;seedprefix='../'+Path(r['seed_run']).name

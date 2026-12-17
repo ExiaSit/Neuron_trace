@@ -78,7 +78,7 @@ def initialize(spec):
     metadata=native/'metadata'/f'{cid}.csv';metadata.parent.mkdir(parents=True,exist_ok=True)
     pd.DataFrame([spec['metadata']],index=[int(cid)]).to_csv(metadata,index_label='cell_id')
     config=dict(neuron_ids=[int(cid)],output_root=str(native),metadata_file=str(metadata),
-        v3d_root=cfg.get('v3d_root') or '/mnt/hndb/Cell_Image',
+        v3d_root=cfg.get('v3d_root') or './data/crops',
         vaa3d_app2=cfg['vaa3d_app2'],vaa3d_resample=cfg['vaa3d_resample'],
         pipeline=dict(mode='neuron',stage_max_tasks=1,gpu_max_tasks=1,infer_batch_size=1,isolate_pruning=True),
         nnunet=dict(soma_results=cfg['models']['soma']['results'],neurite_results=cfg['models']['neurite']['results'],

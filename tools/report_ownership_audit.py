@@ -65,7 +65,7 @@ def main():
         cid=a['candidate_id'];parts=f'<a href="components/{cid}.swc">独立组件 SWC</a> · <a href="components/{cid}_original_parents.json">原连接映射</a>' if a['status']=='execute' else ''
         actions+=f'<h3>{cid}: {a["edge"]["parent_id"]} → {a["edge"]["child_id"]} / {a["status"]}</h3><p><a href="index.html#case-{cid}">原图证据与两轮请求响应</a> · {parts}</p><pre>{html.escape(json.dumps(a,ensure_ascii=False,indent=2))}</pre>'
     if not actions:actions='<p>本轮没有达到程序执行条件的拟剪断边。没有生成移除组件。</p>'
-    command=f'/home/pzy/anaconda3/envs/hb_seg/bin/python {ROOT}/tools/run_ownership_audit.py --cell {summary["cell"]} --swc {report["input"]["swc"]} --run-name {run.name} --workers {report["input"]["workers"]}'
+    command=f'python3 {ROOT}/tools/run_ownership_audit.py --cell {summary["cell"]} --swc {report["input"]["swc"]} --run-name {run.name} --workers {report["input"]["workers"]}'
     if report['input']['history']:command+=' --history '+str(report['input']['history'])
     if report['input']['representative']:command+=' --representative '+str(report['input']['representative'])
     command+='\n# 相同目录用于严格指纹续跑；独立重跑时改为新的 run-name。'

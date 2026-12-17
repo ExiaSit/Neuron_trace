@@ -74,9 +74,9 @@ class ResourcePathTests(unittest.TestCase):
             (job/'reconstruction').symlink_to(comparison/'candidate',target_is_directory=True)
             raw=root/'raw.tif';raw.write_bytes(b'fixture')
             save_json(comparison/'candidate/manifests/42.json',dict(id='42',raw=str(raw)))
-            server=ThreadingHTTPServer(('127.0.0.1',0),Handler);server.manager=m
+            server=ThreadingHTTPServer(('localhost',0),Handler);server.manager=m
             thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-            base=f'http://127.0.0.1:{server.server_port}'
+            base=f'http://localhost:{server.server_port}'
             try:
                 with urlopen(base+'/resources.js') as r:self.assertIn(b'NeuronResources',r.read())
                 with urlopen(base+'/vaa3d.js') as r:self.assertIn(b'NeuronVaa3D',r.read())

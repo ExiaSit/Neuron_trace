@@ -7,7 +7,7 @@ sys.path.insert(0,str(ROOT))
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--run-name',default='20261111_97117_global_soma_v3_checked');ap.add_argument('--endpoint',default='http://127.0.0.1:18484');ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--limit',type=int);ap.add_argument('--finalize-only',action='store_true');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--run-name',default='20261111_97117_global_soma_v3_checked');ap.add_argument('--endpoint',default='http://localhost:18484');ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--limit',type=int);ap.add_argument('--finalize-only',action='store_true');args=ap.parse_args()
     if Path(args.run_name).name!=args.run_name:ap.error('Invalid run name')
     base=ROOT.parent/'test/0.84';out=base/'runs'/args.run_name
     if (out/'diagnosis.json').exists() and json.loads((out/'diagnosis.json').read_text()).get('consistency'):

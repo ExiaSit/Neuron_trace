@@ -20,7 +20,7 @@ v0.83 完整流程整理版验证记录
 
 最终交付代码的运行哈希见 existing-mask-parity.json。
 实际测试目录：
-/data/disk/Neuron_tracing_method/validation/v0.83-20261020
+./local/validation/v0.83-20261020
   from-v3d.json / existing-mask.json      测试配置
   final-prepared/                       真实 V3D 前处理结果
   accepted-from-v3d/                    完整流程结果

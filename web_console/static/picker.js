@@ -67,7 +67,7 @@ function openPicker(input){
   $('#picker-list').replaceChildren();$('#picker-breadcrumbs').replaceChildren();
   $('#picker-search').value='';$('#picker-location').value=input.value.trim();picker.parent=null;$('#picker-up').disabled=true;
   // Show root shortcuts even when a pasted path is invalid.
-  $('#picker-roots').replaceChildren(...['/data','/mnt','/media','/home/pzy'].map(root=>{const b=node('button',root);b.type='button';b.onclick=()=>browsePath(root);return b;}));
+  $('#picker-roots').replaceChildren();
   $('#path-picker').showModal();browsePath(input.value.trim());
 }
 for(const input of document.querySelectorAll('.paths input')){

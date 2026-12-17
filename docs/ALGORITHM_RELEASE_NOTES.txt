@@ -69,5 +69,5 @@ existing loops are not globally deleted. Some real blurred branches may be
 withheld; previous validated outputs are retained when regression guard fails.
 Do not overwrite prior output folders or reuse their masks as fixed results.
 Detailed diagnostics and selection records:
-/home/pzy/ring-review-20261016
-/media/pzy/U-Disk2/human_reconstruction/v0.83-ring-review-20261016-v2
+./local/review
+./local/review

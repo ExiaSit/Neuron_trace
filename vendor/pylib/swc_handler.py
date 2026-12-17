@@ -477,7 +477,7 @@ def get_soma_from_swc(swcfile, match_str='.* -1\n'):
     soma = soma_str.split()
     return soma
 
-def resample_swc(swc_in, swc_out, step=2, vaa3d='/opt/Vaa3D_x.1.1.4_ubuntu/Vaa3D-x', correction=True):
+def resample_swc(swc_in, swc_out, step=2, vaa3d='Vaa3D-x', correction=True):
     cmd_str = f'xvfb-run -a -s "-screen 0 640x480x16" {vaa3d} -x resample_swc -f resample_swc -i {swc_in} -o {swc_out} -p {step}'
     print(swc_in, swc_out)
     p = subprocess.check_output(cmd_str, shell=True)
@@ -486,7 +486,7 @@ def resample_swc(swc_in, swc_out, step=2, vaa3d='/opt/Vaa3D_x.1.1.4_ubuntu/Vaa3D
         subprocess.run(f"sed -i 's/pid1/pid\\n1/g' {swc_out}; sed -i 's/ -1 -1//g' {swc_out}", shell=True)
     return True
 
-def sort_swc(swc_in, swc_out=None, vaa3d='/opt/Vaa3D_x.1.1.4_ubuntu/Vaa3D-x', retype=True):
+def sort_swc(swc_in, swc_out=None, vaa3d='Vaa3D-x', retype=True):
     cmd_str = f'xvfb-run -a -s "-screen 0 640x480x16" {vaa3d} -x sort_neuron_swc -f sort_swc -i {swc_in} -o {swc_out}'
     p = subprocess.check_output(cmd_str, shell=True)
 
@@ -650,3 +650,154 @@ def resample_swc_customized(in_swc, out_swc, step_length=1.0):
 
     return new_swc_lines
 
+
+
+def resample_swc_physical_core(swc_lines, pitch_xyz, step_length=1.0, *, max_arc_loss=None):
+    """Resample one rooted SWC in physical arc length. Return rows, comments and audit.
+
+    Like resample_swc_customized_core, walk outwards from each branch start.
+    Coordinates stay in the input frame. Emit exact key points and only collapse
+    connected zero-distance spans, never unrelated crossings. For an end remainder
+    shorter than half a step, share the final interval between the last two edges.
+    max_arc_loss optionally limits fractional shortening of each branch by
+    retaining original turns. The default does not apply this extra pass.
+    """
+    if max_arc_loss is not None and not 0 < max_arc_loss < 1:
+        raise ValueError('max_arc_loss must be a fraction between zero and one')
+    pitch = np.asarray(pitch_xyz, dtype=float)
+    step = float(step_length)
+    if pitch.shape != (3,) or not (np.isfinite(pitch) & (pitch > 0)).all():
+        raise ValueError('Expected three positive finite XYZ scales')
+    if not np.isfinite(step) or step <= 0:
+        raise ValueError('Invalid sampling step')
+    nodes, children, comments = {}, defaultdict(list), []
+    for line in swc_lines:
+        s = line.strip()
+        if not s:
+            continue
+        if s.startswith('#'):
+            comments.append(s+'\n')
+            continue
+        uid, kind, x, y, z, r, p = s.split()
+        uid, p = int(uid), int(p)
+        int(kind)
+        if uid <= 0 or uid in nodes:
+            raise ValueError('Invalid or repeated SWC ID')
+        nodes[uid] = (float(x), float(y), float(z), float(r))
+        children[p].append(uid)
+    if len(children[-1]) != 1:
+        raise ValueError('Expected exactly one root')
+    raw = np.array(list(nodes.values()))
+    if not np.isfinite(raw).all() or (raw[:, 3] < 0).any():
+        raise ValueError('Invalid coordinate or radius')
+    root = children[-1][0]
+    order = [root]
+    for u in order:
+        order.extend(children[u])
+    if len(order) != len(nodes):
+        raise ValueError('Cycle, missing parent or unreachable component')
+
+    rows, mapping, merged, split_tail = [], {}, [], 0
+
+    def emit(pt, parent):
+        i = len(rows)+1
+        x, y, z, radius = map(float, pt)
+        rows.append(f'{i} {1 if parent == -1 else 3} {x!r} {y!r} {z!r} {radius!r} {parent}\n')
+        return i
+
+    bend_anchors = 0
+    mapping[root] = emit(nodes[root], -1)
+    starts = [root]
+    for u in starts:
+        for v in children[u]:
+            ids = [u, v]
+            while len(children[v]) == 1:
+                v = children[v][0]
+                ids.append(v)
+            if children[v]:
+                starts.append(v)
+            parent = mapping[u]
+            points = np.array([nodes[k] for k in ids])
+            lengths = np.linalg.norm(np.diff(points[:, :3], axis=0)*pitch, axis=1)
+            nonzero = lengths > 0
+            if not nonzero.any():
+                # The child fork is exactly at its upstream key. Its children
+                # will all attach to the same output point, without moving it.
+                mapping[v] = parent
+                merged.append(dict(parent=u, child=v, output=parent, path=ids,
+                                   exits=children[v], child_xyzr=nodes[v]))
+                continue
+            s = np.r_[0., np.cumsum(lengths[nonzero])]
+            if not np.isfinite(s[-1]):
+                raise ValueError('Non-finite branch length')
+            # Keep root and terminal radii even when duplicate samples have
+            # different radii. Use a strictly increasing interpolation axis.
+            q = points[np.r_[True, nonzero]]
+            q[-1] = points[-1]
+            samples, loc, extra, shared = _sample_bends(q, s, pitch, step, max_arc_loss)
+            bend_anchors += extra
+            split_tail += shared
+            equal = (samples[1:, :3] == samples[:-1, :3]).all(axis=1)
+            for j in range(1, len(samples)):
+                left, right = samples[j-1], samples[j]
+                if equal[j-1]:
+                    # A short out-and-back can begin and end at the same
+                    # position. Keep the actual bend, not an artificial offset.
+                    inner = q[(s>loc[j-1]) & (s<loc[j])]
+                    if len(inner) == 0:
+                        raise ValueError('Indistinguishable samples at floating-point precision')
+                    distances = np.linalg.norm((inner[:, :3]-left[:3])*pitch, axis=1)
+                    if distances.max() == 0:
+                        raise ValueError('No noncoincident bend to preserve')
+                    parent = emit(inner[distances.argmax()], parent)
+                parent = emit(right, parent)
+            mapping[v] = parent
+    return rows, comments, dict(key_ids=mapping, merged=merged, split_tail=split_tail, bend_anchors=bend_anchors)
+
+
+def resample_swc_physical(in_swc, out_swc, pitch_xyz, step_length=1.0, *, max_arc_loss=None):
+    """Write a new single-tree SWC, returning the original-to-output key mapping."""
+    with open(in_swc, encoding='utf-8-sig') as src:
+        rows, comments, audit = resample_swc_physical_core(src, pitch_xyz, step_length, max_arc_loss=max_arc_loss)
+    with open(out_swc, 'x', encoding='utf-8') as dst:
+        dst.writelines(comments)
+        dst.writelines(rows)
+    return audit
+
+
+def _sample_bends(q, s, pitch, step, loss):
+    """Sample the branch outwards, optionally retaining turns lost to chord shortcuts."""
+    todo = [(0, len(q)-1)]
+    pieces, distances = [], []
+    extra = shared = 0
+    while todo:
+        start, end = todo.pop()
+        d = s[end]-s[start]
+        mid = np.arange(step, d, step)
+        if len(mid) and d-mid[-1] <= 32*np.finfo(float).eps*max(s[end], step):
+            mid = mid[:-1]
+        adjust = len(mid) > 0 and d-mid[-1] < step/2
+        if adjust:
+            mid[-1] = (d+(mid[-2] if len(mid)>1 else 0.))/2
+        arc = np.r_[s[start], s[start]+mid, s[end]]
+        pts = np.column_stack([np.interp(arc, s, col) for col in q.T])
+        pts[0], pts[-1] = q[start], q[end]
+        if loss is not None and end-start > 1:
+            chord = np.linalg.norm(np.diff(pts[:, :3], axis=0)*pitch, axis=1)
+            if chord.sum() < (1-loss)*d:
+                # Split at the original vertex restoring the most skipped length.
+                ids = np.arange(start+1, end)
+                j = np.searchsorted(arc, s[ids], side='right')-1
+                x = q[ids, :3]
+                gain = (np.linalg.norm((x-pts[j, :3])*pitch, axis=1)
+                        + np.linalg.norm((x-pts[j+1, :3])*pitch, axis=1) - chord[j])
+                split = int(ids[gain.argmax()])
+                todo.extend([(split, end), (start, split)])
+                extra += 1
+                continue
+        shared += int(adjust)
+        if not extra:
+            return pts, arc, 0, shared
+        pieces.append(pts[1:])
+        distances.append(arc[1:])
+    return np.vstack([q[0], *pieces]), np.concatenate(([s[0]], *distances)), extra, shared

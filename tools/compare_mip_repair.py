@@ -237,7 +237,7 @@ def run_case(rec, args, signatures):
     manifests = []
     codes = [args.baseline_code, args.candidate_code]
     for key, code, root in zip(('baseline', 'candidate'), codes, roots):
-        cfg = json.loads((code/'config.example.json').read_text())
+        cfg = json.loads((code/('web_console/legacy.example.json' if (code/'web_console/legacy.example.json').is_file() else 'config.example.json')).read_text())
         cfg.update(output_root=str(root), output_mask_dir=str(root/'mask'),
                    output_mip_dir=str(root/'mask_mips'), comparison_dir=str(root/'comparisons'),
                    direct_inputs=True, previous_swc_dirs=[], previous_app2_dirs=[],

@@ -21,7 +21,7 @@ def run(spec):
     if crop.max()==crop.min():crop=np.zeros(crop.shape,np.uint8)
     else:crop=((crop-crop.min())/(crop.max()-crop.min())*255).astype(np.uint8)
     atomic_tiff(Path(spec['crop']),crop)
-    save_json(Path(spec['soma_json']),dict(original_1um_shape=list(crop.shape),bounds_1um_zxy=list(b),
+    save_json(Path(spec['soma_json']),dict(original_1um_shape=list(crop.shape),bounds_1um_zxy=list(b),bounds_order='ZYX',
                                         spacing=[1.,1.,1.],source_file=spec['raw']))
 
 if __name__=="__main__":

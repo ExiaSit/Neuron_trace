@@ -35,8 +35,10 @@ def soma_volumes(raw):
     # Remove narrow shafts before finding soma cores. No MIP-derived growth radius.
     bright=(smooth>=100)&(contrast>=12)
     distance=ndi.distance_transform_edt(bright)
+    del bright
     core=distance>=2.5
     labs,n=ndi.label(core,np.ones((3,3,3)))
+    del core
     volume=np.zeros(raw.shape,bool);records=[]
     for cid,box in enumerate(ndi.find_objects(labs),1):
         origin=np.maximum(0,np.array([s.start for s in box])-8)
@@ -50,9 +52,22 @@ def soma_volumes(raw):
         markers=np.zeros(local_core.shape,np.int32)
         for j,point in enumerate(peaks,1):markers[tuple(point)]=j
         parts=watershed(-dt,markers,mask=local_core,watershed_line=True)
+        seed_boxes=ndi.find_objects(parts,max_label=len(peaks))
         for j,point in enumerate(peaks,1):
-            seed=parts==j;pts=np.argwhere(seed);radius=float(dt[tuple(point)])
+            radius=float(dt[tuple(point)])
             center=point+origin
+            box=seed_boxes[j-1]
+            if box is None:
+                REJECTIONS.append(dict(center_xyz=center[::-1].tolist(),reason='tiny_core',core_radius=radius))
+                continue
+            # Growth reaches 3.5 voxels. Another 3.5 covers every competing
+            # core that can win the distance comparison; 8 also covers dilation.
+            low=np.maximum(0,np.array([s.start for s in box])-8)
+            high=np.minimum(parts.shape,np.array([s.stop for s in box])+8)
+            inner=tuple(slice(a,b) for a,b in zip(low,high))
+            detail=tuple(slice(a,b) for a,b in zip(origin+low,origin+high))
+            seed=parts[inner]==j
+            pts=np.argwhere(seed)+low
             reason=None
             if len(pts)<8:reason='tiny_core'
             elif radius>10:reason='broad_uncertain_core'
@@ -63,20 +78,20 @@ def soma_volumes(raw):
             if aspect>4:
                 REJECTIONS.append(dict(center_xyz=center[::-1].tolist(),reason='elongated_core',core_radius=radius));continue
             # Grow only a short distance from measured core and require half-height.
-            patch=raw[sl];sig=smooth[sl];bg=background[sl]
+            patch=raw[detail];sig=smooth[detail];bg=background[detail]
             peak=float(np.percentile(sig[seed],95));base=float(np.median(bg[seed]))
             threshold=base+max(15,.5*(peak-base))
-            near=ndi.distance_transform_edt(~seed)<=3.5
-            allowed=near&(sig>=threshold)&(patch>=threshold)&(contrast[sl]>=12)
-            # Competing cores cannot be crossed, even if their halos overlap.
-            all_near=ndi.distance_transform_edt(~local_core)
             own=ndi.distance_transform_edt(~seed)
+            near=own<=3.5
+            allowed=near&(sig>=threshold)&(patch>=threshold)&(contrast[detail]>=12)
+            # Competing cores cannot be crossed, even if their halos overlap.
+            all_near=ndi.distance_transform_edt(~local_core[inner])
             allowed&=(own<=all_near+1e-6)
             grown=ndi.binary_propagation(seed&allowed,structure=np.ones((3,3,3)),mask=allowed)
             # One-voxel guard against other accepted bodies (26-neighbor separation).
-            grown&=~ndi.binary_dilation(volume[sl],structure=np.ones((3,3,3)))
+            grown&=~ndi.binary_dilation(volume[detail],structure=np.ones((3,3,3)))
             if grown.sum()<25:continue
-            volume[sl]|=grown
+            volume[detail]|=grown
             records.append(dict(center_xyz=center[::-1].tolist(),core_radius=radius,seed_voxels=int(seed.sum()),seed_axis_ratio=aspect,threshold=threshold,background=base,soma_voxels=int(grown.sum()),bbox_zyx=[[int(a),int(b)] for a,b in zip(origin,upper)],competing_cores=len(peaks)))
     return volume,records
 

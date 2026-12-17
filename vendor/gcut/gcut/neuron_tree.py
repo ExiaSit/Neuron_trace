@@ -620,14 +620,6 @@ class NeuronTrees:
             root_children.extend(children[child_id])
 
 
-def test():
-    swc_path = '/home/muyezhu/mcp3d/python/misc/SW190111-01R_g1_1.swc'
-    tree = NeuronTree()
-    tree.build_tree_from_swc(swc_path)
-    pruned_tree = tree.prune_branch_order(max_branch_order=1)
-    pruned_tree.standardize(output_path='/home/muyezhu/mcp3d/python/misc/SW190111-01R_g1_1_branch_order=1.swc')
-
-
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('-s', '--standardize', action='store_true',

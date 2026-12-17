@@ -424,33 +424,3 @@ class Topology(AbstractTree):
             topo_segs[lid] = (topo_leafs[pid], topo_dists[pid])
 
         return topo_segs
-        
-
-if __name__ == '__main__':
-    from swc_handler import parse_swc, write_swc
-
-    swcfile = '/media/lyf/storage/seu_mouse/swc/xy1z1/17109_6201_x4328_y6753.swc'
-    tree = parse_swc(swcfile)
-    morph = Morphology(tree, p_soma=-1)
-    new_tree, _ = morph.convert_to_topology_tree()
-    
-    topo = Topology(new_tree, p_soma=-1)
-    #import ipdb; ipdb.set_trace()
-    topo.get_topo_width()
-    topo.get_topo_depth()
-    print(f'''Topology features:
-            #stems: {len(morph.stems)}, 
-            #tips: {len(morph.tips)}, 
-            #unifurcation: {len(morph.unifurcation)}, 
-            #bifurcation: {len(morph.bifurcation)},
-            #multifurcation: {len(morph.multifurcation)},
-            #total_length: {morph.calc_total_length():.2f},
-            #dx,dy,dz and volume size: {morph.get_volume_size()}
-            #stats for connecting nodes distances: {morph.calc_node_distances()}
-
-            #topo_depth: {topo.topo_depth},
-            #topo_width: {topo.topo_width},
-            #branches: {topo.get_num_branches()}
-            ''')
-
-

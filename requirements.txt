@@ -1,4 +1,4 @@
-# Reference versions in hb_seg; preserve the existing CUDA-enabled PyTorch installation.
+# Linux, Python 3.9. Install nnunetv2 separately as described in README.md.
 numpy==1.26.4
 scipy==1.13.1
 scikit-image==0.24.0
@@ -10,11 +10,25 @@ edt==3.1.0
 networkx==3.2.1
 opencv-python==4.9.0.80
 psutil==7.0.0
-ortools==9.15.6755
 joblib==1.5.3
 tqdm==4.67.1
-nnunetv2==2.5.2
 torch==2.8.0
 acvl-utils==0.2.1
 batchgenerators==0.25.1
 dynamic-network-architectures==0.4.4
+h5py==3.14.0
+scikit-learn==1.6.1
+numba==0.60.0
+v3d-py-helper==0.1.0
+SimpleITK==2.5.3
+torchvision==0.23.0
+timm==1.0.22
+dicom2nifti==2.6.0
+graphviz==0.21
+requests==2.32.5
+nibabel==5.3.3
+seaborn==0.13.2
+imagecodecs==2024.12.30
+yacs==0.1.8
+batchgeneratorsv2==0.3.0
+einops==0.8.1

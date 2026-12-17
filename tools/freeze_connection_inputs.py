@@ -39,7 +39,7 @@ def freeze(cid,source,data):
     if logs.exists():
         pairs.extend((p,Path('source_v083b')/p.relative_to(source)) for p in sorted(logs.rglob('*')) if p.is_file())
     pairs.append((source/f'pruning_swcs/{cid}.swc',Path(f'references/v0.83b/{cid}.swc')))
-    old=Path(f'/data/disk/v0.81/swc/{cid}.swc')
+    old=Path(f'./local/previous/{cid}.swc')
     if old.is_file():pairs.append((old,Path(f'references/v0.81/{cid}.swc')))
     pairs.append((source/'run-config.json',Path(f'provenance/{cid}/run-config.json')))
     records=[]
@@ -70,4 +70,4 @@ if __name__=='__main__':
     ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('cells',nargs='+');args=ap.parse_args()
     for cid in args.cells:
         if not cid.isdigit():ap.error('Cell IDs must be numeric')
-        freeze(cid,Path('/data/disk/C6.0/v0.83b'),ROOT.parent/'test/0.84/data')
+        freeze(cid,Path('./local/source_v083b'),ROOT.parent/'test/0.84/data')

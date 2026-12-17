@@ -97,7 +97,7 @@ def export(raw,tree,report,out):
                 evidence.append(' · '.join(f'<a href="{os_rel(request.parent/(stem+suffix),out)}">{g["case_id"]} {stem} {label}</a>' for suffix,label in [('_prompt.txt','实际提示词'),('_request.json','图片清单'),('_response.json','原始响应')] if (request.parent/(stem+suffix)).exists()))
         images=list(dict.fromkeys(p for g in v['groups'] for p in g['images']));images_html=''.join(f'<a href="{os_rel(p,out)}"><img loading="lazy" src="{os_rel(p,out)}"></a>' for p in images)
         rows.append(f'<details id="{v["junction_id"]}"><summary>{v["junction_id"]} / 遍历序号 {v["order"]} / '+html.escape(', '.join(d['branch_id']+': '+d['decision'] for d in ds))+'</summary><p><a href="junctions/'+v['junction_id']+'/interactive.html">三视图联动：上游、向前三段与逐层切片</a></p><pre>'+html.escape(json.dumps(ds,ensure_ascii=False,indent=2))+'</pre><p>'+'<br>'.join(evidence)+'</p><div class="grid">'+images_html+'</div></details>')
-    prompt=(ROOT/'prompts/soma_branchwalk_v1.txt').read_text();command=f'/home/pzy/anaconda3/envs/hb_seg/bin/python {ROOT}/tools/run_soma_branchwalk.py --cell {summary["cell"]} --run-name <新的目录名>'
+    prompt=(ROOT/'prompts/soma_branchwalk_v1.txt').read_text();command=f'python3 {ROOT}/tools/run_soma_branchwalk.py --cell {summary["cell"]} --run-name <新的目录名>'
     (out/'index.html').write_text('<!doctype html><meta charset="utf-8"><title>Soma branch walk</title><style>body{font:16px/1.6 system-ui;max-width:1400px;margin:30px auto;padding:20px}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#f1f3f5;padding:14px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}img{max-width:100%}summary{cursor:pointer;font-weight:bold}details{margin:15px 0;padding:12px;border:1px solid #ccc}</style><h1>'+summary['cell']+'：从目标 soma 出发，每个分叉检查向前三段 branch</h1><p>输入为剪枝前 SWC，旧剪枝步骤全部跳过。沿每条路径连续展开三段 branch，所有直接出口都审核；KEEP/REVIEW 继续遍历，CUT 保存组件并停止访问其下游。MIP 统一 XYZ 坐标；投影重叠不表示三维连接。模型此前走过的路径也只是待核实假设。</p><p><a href="diagnosis.json">完整诊断</a> · <a href="execution_plan.json">执行及组件影响审计</a> · <a href="validation.json">结构验证</a> · <a href="swc/'+summary['cell']+'.swc">结果 SWC</a></p><pre>'+html.escape(json.dumps(summary,ensure_ascii=False,indent=2))+'</pre><img src="comparison.png"><h2>逐分叉原图与判断</h2>'+''.join(rows)+'<h2>提示词全文</h2><pre>'+html.escape(prompt)+'</pre><h2>复现</h2><pre>'+html.escape(command)+'</pre><p>没有人工归属真值，准确率未评估；删除数量与结构检查不代表生物学正确性。</p>')
     return summary
 
@@ -105,7 +105,7 @@ def os_rel(p,out):
     import os
     return os.path.relpath(p,out)
 
-def run(cell,swc,rawpath,metadata,out,endpoint='http://127.0.0.1:18484',prepare_only=False,limit=None):
+def run(cell,swc,rawpath,metadata,out,endpoint='http://localhost:18484',prepare_only=False,limit=None):
     out=Path(out);out.mkdir(parents=True,exist_ok=True);tree=np.loadtxt(swc,ndmin=2).tolist();raw=tifffile.imread(rawpath);nodes,children,root=walk.tree_index(tree)
     if raw.ndim!=3 or raw.dtype!=np.uint8:raise ValueError('Expected resampled uint8 ZYX volume')
     target_xyz=[metadata['soma_x']*metadata['xy_resolution']/1000,metadata['soma_y']*metadata['xy_resolution']/1000,metadata['soma_z']*metadata['z_resolution']/1000]
@@ -150,7 +150,7 @@ def run(cell,swc,rawpath,metadata,out,endpoint='http://127.0.0.1:18484',prepare_
     save_json(out/'diagnosis.json',report);result=export(raw,tree,report,out);print(json.dumps(result,ensure_ascii=False),flush=True);return result
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--cell',required=True);ap.add_argument('--run-name',required=True);ap.add_argument('--swc',type=Path);ap.add_argument('--raw',type=Path);ap.add_argument('--endpoint',default='http://127.0.0.1:18484');ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--limit',type=int);args=ap.parse_args()
+    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('--cell',required=True);ap.add_argument('--run-name',required=True);ap.add_argument('--swc',type=Path);ap.add_argument('--raw',type=Path);ap.add_argument('--endpoint',default='http://localhost:18484');ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--limit',type=int);args=ap.parse_args()
     if not args.cell.isdigit() or Path(args.run_name).name!=args.run_name:ap.error('Invalid cell/run name')
     meta,_=cell_metadata(BASE/'data',args.cell);swc=args.swc or BASE/'data/source_v083b/gcut_output/selected_resampled_step1'/f'{args.cell}.swc';raw=args.raw or BASE/'data/inputs/raw'/f'{args.cell}.tif'
     print(run(args.cell,swc,raw,meta,BASE/'runs'/args.run_name,args.endpoint,args.prepare_only,args.limit))

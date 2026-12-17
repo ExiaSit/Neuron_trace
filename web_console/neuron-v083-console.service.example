@@ -4,8 +4,8 @@ After=network.target
 
 [Service]
 Type=simple
-WorkingDirectory=/data/disk/Neuron_tracing_method/v0.83a
-ExecStart=/home/pzy/anaconda3/envs/hb_seg/bin/python -u -m web_console.server --host 0.0.0.0 --port 8766 --state-root /data/disk/Neuron_tracing_method/results/v083-console
+WorkingDirectory=%h/Neuron_trace
+ExecStart=%h/Neuron_trace/local/bin/python -u -m web_console.server --host localhost --port 8766 --state-root %h/Neuron_trace/outputs/console
 Environment=OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 MPLBACKEND=Agg
 Restart=on-failure
 RestartSec=5

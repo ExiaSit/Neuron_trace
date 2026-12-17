@@ -45,7 +45,7 @@ def verify_gate(v,cut):
 
 
 def main():
-    ap=argparse.ArgumentParser();ap.add_argument('--run-name',default='20261111_97117_global_soma_v3_checked');ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--limit',type=int);ap.add_argument('--endpoint',default='http://127.0.0.1:18484');args=ap.parse_args()
+    ap=argparse.ArgumentParser();ap.add_argument('--run-name',default='20261111_97117_global_soma_v3_checked');ap.add_argument('--prepare-only',action='store_true');ap.add_argument('--limit',type=int);ap.add_argument('--endpoint',default='http://localhost:18484');args=ap.parse_args()
     if Path(args.run_name).name!=args.run_name:ap.error('Invalid run name')
     base=ROOT.parent/'test/0.84';out=base/'runs'/args.run_name;out.mkdir(parents=True,exist_ok=True)
     src=base/'runs/20261110_97117_current_v084_parallel/swc/97117.swc';rawpath=base/'data/inputs/raw/97117.tif'

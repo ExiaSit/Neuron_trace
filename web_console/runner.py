@@ -85,10 +85,21 @@ def required_keys(first,last):
     return needed
 
 
+def console_config():
+    local = ROOT / 'web_console/legacy.local.json'
+    cfg = json.loads((local if local.is_file() else ROOT / 'web_console/legacy.example.json').read_text())
+    if not local.is_file():
+        cfg['python_executable'] = sys.executable
+    for key in ['python_executable', 'vaa3d_app2', 'vaa3d_resample', 'nnunet_executable',
+                'metadata_file', 'v3d_root', 'app2_temp_dir']:
+        cfg[key] = str((ROOT / cfg[key]).resolve())
+    for model in cfg['models'].values():
+        model['results'] = str((ROOT / model['results']).resolve())
+    return cfg
+
+
 def base_config(req, job):
-    cfg=json.loads((ROOT/'config.example.json').read_text())
-    for key in ['python_executable','vaa3d_app2','vaa3d_resample','nnunet_executable']:
-        cfg[key]=str(Path(cfg[key]).resolve())
+    cfg = console_config()
     cfg.update(input_mode='prepared',metadata_file=req['metadata_file'],
                prepared_root=str(job/'prepared'), output_root=str(job/'reconstruction'),
                output_mask_dir=str(job/'reconstruction/mask'), output_mip_dir=str(job/'reconstruction/mask_mips'),

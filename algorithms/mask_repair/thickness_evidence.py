@@ -13,20 +13,37 @@ def soma_domains(raw, soma_mask, records, margin=3):
     """
     domain=np.zeros(raw.shape,np.uint16)
     if len(records)>=65535:raise ValueError('Too many soma domains')
+    previous_box=None
     for sid,rec in enumerate(records,1):
-        sl=tuple(slice(a,b) for a,b in rec['bbox_zyx'])
-        seed=np.asarray(soma_mask[sl],bool)
-        if not seed.any():continue
-        # Assign only the seed fragment nearest this independently measured core.
-        local,n=ndi.label(seed,np.ones((3,3,3)))
+        box=tuple(map(tuple,rec['bbox_zyx']))
+        sl=tuple(slice(a,b) for a,b in box)
+        if box!=previous_box:
+            # C records from the same watershed share a box and immutable inputs.
+            seed_mask=np.asarray(soma_mask[sl],bool)
+            local,_=ndi.label(seed_mask,np.ones((3,3,3)))
+            components=ndi.find_objects(local)
+            signal=None
+            previous_box=box
         center=np.array(rec['center_xyz'][::-1])-np.array([s.start for s in sl])
-        points=np.argwhere(seed);nearest=points[np.argmin(np.linalg.norm(points-center,axis=1))]
-        if np.linalg.norm(nearest-center)>rec['core_radius']+3.5:continue
-        seed=local==local[tuple(nearest)]
-        patch=raw[sl].astype(float);sig=ndi.gaussian_filter(patch,.6)
+        radius=rec['core_radius']+3.5
+        low=np.clip(np.floor(center-radius).astype(int),0,local.shape)
+        high=np.clip(np.ceil(center+radius).astype(int)+1,0,local.shape)
+        near=tuple(slice(a,b) for a,b in zip(low,high))
+        points=np.argwhere(seed_mask[near])+low
+        if not len(points):continue
+        nearest=points[np.argmin(np.linalg.norm(points-center,axis=1))]
+        if np.linalg.norm(nearest-center)>radius:continue
+        label=local[tuple(nearest)]
+        component=components[label-1]
+        pad=int(np.ceil(max(0,margin)))+1
+        inner=tuple(slice(max(0,s.start-pad),min(n,s.stop+pad)) for s,n in zip(component,local.shape))
+        seed=local[inner]==label
+        if signal is None:
+            signal=ndi.gaussian_filter(raw[sl].astype(float),.6)
+        patch=raw[sl][inner].astype(float,copy=False);sig=signal[inner]
         permitted=(ndi.distance_transform_edt(~seed)<=margin)&(patch>=rec['threshold'])&(sig>=rec['threshold'])
         region=ndi.binary_propagation(seed&permitted,structure=np.ones((3,3,3)),mask=permitted)
-        old=domain[sl];conflict=region&(old!=0)&(old!=sid)
+        old=domain[sl][inner];conflict=region&(old!=0)&(old!=sid)
         old[region&(old==0)]=sid;old[conflict]=65535
     domain[domain==65535]=0
     return domain

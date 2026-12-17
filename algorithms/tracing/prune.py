@@ -1506,10 +1506,6 @@ def process_neuron_morphology(input_imgfile, swc_neu, raw_imgfile, out_swc_dir, 
                 mx_start, mx_end = x_start - x_min, x_end - x_min
                 
                 global_soma_mask[z_start:z_end, y_start:y_end, x_start:x_end] = mask_binary[mz_start:mz_end, my_start:my_end, mx_start:mx_end]
-                if(soma_mask_file=="/data/disk/C6.0/app_test/soma_seg/image_60280.tif"):
-                    print("Debug: Loaded mask shape:", mask_img.shape, "with bounds:", bounds)
-                    print(f"DEBUG: raw_shape={raw_image.shape}, z_min={z_min}, x_min={x_min}, y_min={y_min}")
-                    print(mz_start, mz_end, my_start, my_end, mx_start, mx_end)  
             except Exception as e:
                 print(f"  [Error] Failed to process soma mask for {base_name}: {e}")
                 pass # 哪怕出错也无所谓，就显示纯黑画布

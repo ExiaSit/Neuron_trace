@@ -1,0 +1,15 @@
+{
+  "Dataset169_hb_10k/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json": "d7c731f70a857eccba1683e6242545cb9017698515d412132c21df2c658fdb4e",
+  "Dataset169_hb_10k/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth": "c352683d2bb6e8f4c1a6546a08259b416eee19a29903b7140bc6eca073eb5001",
+  "Dataset169_hb_10k/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json": "d64275c3a53e404b466380a07890c87e43a482f73263a5a20fab8d7c9d6cbbec",
+  "Dataset180_author_newcel01_verified/model/dataset.json": "d7c731f70a857eccba1683e6242545cb9017698515d412132c21df2c658fdb4e",
+  "Dataset180_author_newcel01_verified/model/fold_0/checkpoint_final.pth": "63a7ffb3892d55d4eee8bda1fe31f4b00f7d2a8c55f37af3e1055f0981f00bed",
+  "Dataset180_author_newcel01_verified/model/plans.json": "a48f3ea96bdc2d46edc812c36a68fe3e730243b4b1847e3aeeae8f8711d3849d",
+  "Dataset206_SomaSeg_rotate_labeled_no_bkg/nnUNetTrainer__nnUNetPlans__3d_fullres/dataset.json": "62fc338ee0a1617db346e115ed73916aadc9925f12aa802ce52d132055f710a1",
+  "Dataset206_SomaSeg_rotate_labeled_no_bkg/nnUNetTrainer__nnUNetPlans__3d_fullres/fold_0/checkpoint_final.pth": "c3f98350e1701b43eea416f8b0cb7a15c5d2ff8bae7d78dd3a5f1deef6fc043f",
+  "Dataset206_SomaSeg_rotate_labeled_no_bkg/nnUNetTrainer__nnUNetPlans__3d_fullres/plans.json": "3f11c32949985391609720b4b848b095ec2b6e70b1f50de65ed638446d7b6d41",
+  "geometry/geometry_250115.pt": "cb1d4e18df3d05ba3eb0cb2258acafa66962165b23421bfffb5705b586cb6a4f",
+  "geometry/geometry_250116.pt": "74630659dbe54fa0ca5029b5b7f3d0fc54b2fe1fe961a7b544c17c5bebcb689f",
+  "terminal/h5_nn.joblib": "590829734e92da69d4be76b9a1e2f47f7c127328b6b01190d21fb3c8cfc5e5e2",
+  "terminal/single_terminal.joblib": "bccb53106c8ed8b2cc2486b9fd9f9b839b90bdae708a8cef61689b433a9d4e9d"
+}

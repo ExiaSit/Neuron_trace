@@ -50,9 +50,9 @@ class PruningIndexTests(unittest.TestCase):
         output=self.root/'imported';output.mkdir();(job/'reconstruction').symlink_to(output)
         self.write(output/'logs/42/pruning-audit.json', {'removal_counts': {'a':3}})
         self.write(output/'logs/43/pruning-audit.json', {'removal_counts': {'a':100}})
-        server=ThreadingHTTPServer(('127.0.0.1',0), Handler);server.manager=manager
+        server=ThreadingHTTPServer(('localhost',0), Handler);server.manager=manager
         thread=threading.Thread(target=server.serve_forever,daemon=True);thread.start()
-        base=f'http://127.0.0.1:{server.server_port}/api/pruning-index?id='
+        base=f'http://localhost:{server.server_port}/api/pruning-index?id='
         try:
             with self.assertRaises(HTTPError) as caught:urlopen(base+job.name)
             self.assertEqual(caught.exception.code,401)

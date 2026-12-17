@@ -1,0 +1,81 @@
+{
+  "method_version": "v0.83b",
+  "app2_input_mode": "skeleton_soma",
+  "app2_soma_source": "segmentation",
+  "app2_soma_opening_radius_um": 3,
+  "app2_soma_shape": "signal_surface",
+  "direct_inputs": true,
+  "metadata_file": "./data/cells.csv",
+  "output_root": "./outputs/reconstruction",
+  "workers": 4,
+  "memory_budget_gb": 96,
+  "memory_reserve_gb": 32,
+  "minimum_stable_seconds": 120,
+  "skip_existing": true,
+  "python_executable": "./local/bin/python",
+  "vaa3d_app2": "./local/bin/vaa3d",
+  "vaa3d_resample": "./local/bin/Vaa3D-x",
+  "soma_overrides_image_xyz": {},
+  "previous_swc_dirs": [],
+  "app2_temp_dir": "./outputs/tmp",
+  "baseline_root": null,
+  "method_revision": "base-pruning-restored-gemma-soma-seeds-20261112",
+  "validated_baseline_registry": null,
+  "input_mode": "v3d",
+  "neuron_ids": [],
+  "v3d_root": "./data/crops",
+  "v3d_dir": null,
+  "prepared_root": "./outputs/prepared",
+  "preprocess_workers": 1,
+  "inference_batch_size": 4,
+  "inference_device": "cuda",
+  "gpu_id": 0,
+  "soma_crop_shape": [
+    128,
+    128,
+    128
+  ],
+  "nnunet_executable": "./local/bin/nnUNetv2_predict",
+  "models": {
+    "soma": {
+      "dataset_id": 206,
+      "dataset_name": "Dataset206_SomaSeg_rotate_labeled_no_bkg",
+      "results": "./models",
+      "trainer": "nnUNetTrainer",
+      "fold": 0,
+      "checkpoint": "checkpoint_final.pth"
+    },
+    "neurite": {
+      "dataset_id": 169,
+      "dataset_name": "Dataset169_hb_10k",
+      "results": "./models",
+      "trainer": "nnUNetTrainer",
+      "fold": 0,
+      "checkpoint": "checkpoint_final.pth"
+    }
+  },
+  "previous_app2_dirs": [],
+  "previous_app2_coordinates": "native",
+  "mask_mip": {
+    "mode": "multiscale",
+    "thicknesses": [
+      8,
+      16,
+      32
+    ],
+    "overlap": 0.5,
+    "min_axes": 2
+  },
+  "mask_compute_backend": "cuda",
+  "mask_growth_direction": "per_soma_top",
+  "mask_gpu_min_voxels": 262144,
+  "local_pair_mip": {
+    "enabled": true,
+    "max_gap": 70,
+    "segment_length": 12,
+    "margin": 6,
+    "corridor_radius": 3,
+    "min_signal_fraction": 0.85,
+    "max_dark_run": 2
+  }
+}

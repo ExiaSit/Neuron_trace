@@ -1,0 +1,9 @@
+{
+  "metadata_file": "./data/cells.csv",
+  "v3d_root": "./data/crops",
+  "raw_dir": "./data/raw_dir",
+  "mask_dir": "./data/mask_dir",
+  "soma_crop_dir": "./data/soma_crop_dir",
+  "soma_seg_dir": "./data/soma_seg_dir",
+  "neurite_seg_dir": "./data/neurite_seg_dir"
+}

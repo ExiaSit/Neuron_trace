@@ -14,7 +14,7 @@ mask 修复、EDT 候选、最终剪枝和历史回归保护未变。
 
 验证命令（hb_seg）：
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-  /home/pzy/anaconda3/envs/hb_seg/bin/python -m unittest discover -s tests -v
+  python3 -m unittest discover -s tests -v
 
 结果：90 项测试通过。
 新增 4 项真实 G-Cut 预处理测试：节点数与物理长度区别、兄弟分支在

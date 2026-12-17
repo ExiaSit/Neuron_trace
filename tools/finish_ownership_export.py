@@ -25,7 +25,7 @@ def main():
         frozen=out/'source'/relative;assert stage.sha(frozen)==digest
         if relative=='tools/refine_ownership_conflicts.py':assert inference_ast(frozen)==inference_ast(ROOT/relative),'Only exporter changes may reuse these model decisions'
         else:assert stage.sha(ROOT/relative)==digest,'Changed inference implementation or prompt: '+relative
-    runtime=stage.runner.runtime_identity('http://127.0.0.1:18484');assert runtime==identity['runtime']
+    runtime=stage.runner.runtime_identity('http://localhost:18484');assert runtime==identity['runtime']
     report=stage.read(out/'diagnosis.json');assert 'joint_settlement' in report
     assert {t['candidate_id'] for t in report['segment_tasks']}=={u['candidate_id'] for u in report['segment_updates']}
     for call in stage.all_calls(report):

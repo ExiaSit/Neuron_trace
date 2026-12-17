@@ -1,0 +1,39 @@
+{
+  "method_version": "v0.83a",
+  "direct_inputs": true,
+  "raw_dir": "./data/raw_dir",
+  "mask_dir": "./data/mask_dir",
+  "soma_crop_dir": "./data/soma_crop_dir",
+  "soma_seg_dir": "./data/soma_seg_dir",
+  "metadata_file": "./data/cells.csv",
+  "output_root": "../outputs/existing-mask-reconstruction",
+  "workers": 4,
+  "memory_budget_gb": 96,
+  "memory_reserve_gb": 32,
+  "minimum_stable_seconds": 120,
+  "skip_existing": true,
+  "python_executable": "./local/bin/python",
+  "vaa3d_app2": "./local/bin/vaa3d",
+  "vaa3d_resample": "./local/bin/Vaa3D-x",
+  "soma_overrides_image_xyz": {},
+  "previous_swc_dirs": [],
+  "app2_temp_dir": "./outputs/tmp",
+  "input_path_aliases": {},
+  "baseline_root": null,
+  "method_revision": "base-pruning-restored-gemma-soma-seeds-20261112",
+  "validated_baseline_registry": null,
+  "input_mode": "prepared",
+  "previous_app2_dirs": [],
+  "previous_app2_coordinates": "native",
+  "mask_mip": {
+    "mode": "multiscale",
+    "thicknesses": [
+      8,
+      16,
+      32,
+      64
+    ],
+    "overlap": 0.5,
+    "min_axes": 2
+  }
+}

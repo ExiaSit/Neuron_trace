@@ -31,7 +31,7 @@ D. tools/report_gemma_seed_downstream.py / tools/compare_soma_seed_markers.py
 
 2. 当前输入
 
-根目录：/data/disk/Neuron_tracing_method/test/0.84/data/
+根目录：../test/0.84/data/
   inputs/raw/<id>.tif                         1 µm 原图
   source_v083b/mask/<id>.tif                   冻结分割 mask
   source_v083b/trace_app2/down_sampled_swcs_app2/<id>.swc
@@ -48,9 +48,9 @@ D. tools/report_gemma_seed_downstream.py / tools/compare_soma_seed_markers.py
 
 模型服务：Gemma 4 31B 官方 QAT 四位，现有 llama.cpp。
 模型别名：gemma4-31b-local
-API：http://127.0.0.1:18484/v1/chat/completions
-部署脚本：/data/disk/Neuron_tracing_method/test/0.84/runtime/start_gemma.sh
-运行环境：/home/pzy/anaconda3/envs/hb_seg/bin/python
+API：http://localhost:18484/v1/chat/completions
+部署脚本：../test/0.84/runtime/start_gemma.sh
+运行环境：python3
 本轮参数：ctx-size=16384，parallel=1，n-gpu-layers=54，batch/ubatch=1280，
 threads=16，reasoning-budget=256，image-min-tokens=1120，no-context-shift。
 其余参数、权重/视觉编码文件哈希以各 seed-run/runtime.json 为准。
@@ -59,8 +59,8 @@ threads=16，reasoning-budget=256，image-min-tokens=1120，no-context-shift。
 
 3. 运行示例（在 v0.84 目录，Gemma 服务已启动；每次用新 run-name）
 
-PY=/home/pzy/anaconda3/envs/hb_seg/bin/python
-BASE=/data/disk/Neuron_tracing_method/test/0.84
+PY=python3
+BASE=../test/0.84
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 export RECONNECT_COMPUTE_BACKEND=cpu MPLCONFIGDIR=/tmp/neuron_soma_mpl
 
@@ -78,7 +78,7 @@ $PY tools/compare_soma_seed_markers.py "$BASE/runs/demo_97117_downstream"
 
 4. 当前出口
 
-统一根目录：/data/disk/Neuron_tracing_method/test/0.84/runs/
+统一根目录：../test/0.84/runs/
   <seed-run>/normalized/soma_catalogue.json    被后续实际读取的胞体集合
   <downstream-run>/gemma_seeds/pruning_swcs/<id>.swc
                                               新方法最终目标 SWC

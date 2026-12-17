@@ -64,17 +64,17 @@ tools/plot_mip_comparison.py：汇总节点数、总长度、平均分支长度�
 默认保留失败案例，统计只纳入完整、合法的成对 SWC；临时写入文件不计作额外案例。
 
 本机结果与配置不进入Git：
-/home/pzy/neuron_validation/v083a_mip_300_20261025
+./local/cohort
 便于浏览的入口：
-/data/disk/Neuron_tracing_method/results/v0.83a-mip-300-20261025/comparison/index.html
+./local/results/v0.83a-mip-300-20261025/comparison/index.html
 
 只重建现有报告（保留原试验身份）：
 OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1 \
-/home/pzy/anaconda3/envs/hb_seg/bin/python \
-  /data/disk/Neuron_tracing_method/v0.83a/tools/compare_mip_repair.py \
-  --cohort /home/pzy/neuron_validation/v083a_mip_300_20261025/cohort.json \
-  --output /home/pzy/neuron_validation/v083a_mip_300_20261025/comparison \
-  --baseline-code /data/disk/Neuron_tracing_method/v0.83 --report-only
+python3 \
+  ./tools/compare_mip_repair.py \
+  --cohort ./local/cohort/cohort.json \
+  --output ./local/cohort/comparison \
+  --baseline-code ./local/v0.83 --report-only
 
 数值重测：使用新的 --output（代码/配置变化不得混入旧检查点），同上命令去掉
 --report-only，增加 --workers 48 --timeout 7200 --full。原始输入不改写。

@@ -1,98 +1,15 @@
 {
-  "method_version": "v0.83b",
-  "app2_input_mode": "skeleton_soma",
-  "app2_soma_source": "segmentation",
-  "app2_soma_opening_radius_um": 3,
-  "app2_soma_shape": "signal_surface",
-  "direct_inputs": true,
-  "metadata_file": "/data/disk/Neuron_trace/metadata/meta_260804.csv",
-  "output_root": "./outputs/reconstruction",
+  "document_name": "EXAMPLE",
+  "crops": "./data/crops",
+  "metadata": "./data/cells.csv",
+  "image_8bit": "./data/section_8bit.v3draw",
+  "optical_16bit": "./data/section.pyramid.h5",
+  "models": "./models",
+  "output": "./outputs",
+  "app2_target": "./tools/vaa3d-cnn3",
+  "app2_neighbor": "vaa3d",
+  "nnunet": "nnUNetv2_predict",
   "workers": 4,
-  "memory_budget_gb": 96,
-  "memory_reserve_gb": 32,
-  "minimum_stable_seconds": 120,
-  "skip_existing": true,
-  "python_executable": "/home/pzy/anaconda3/envs/hb_seg/bin/python",
-  "vaa3d_app2": "/home/pzy/Vaa3D_CentOS_64bit_v3.601/bin/vaa3d",
-  "vaa3d_resample": "/home/pzy/pzy/Vaa3D-x.1.1.4_Ubuntu/Vaa3D-x",
-  "soma_overrides_image_xyz": {
-    "132987": [
-      196,
-      196,
-      18
-    ]
-  },
-  "previous_swc_dirs": [
-    "/data/disk/v0.81/swc",
-    "/data/disk/C6.0/v0.81/pruning_swcs",
-    "/data/disk2/B4.5/v0.81/pruning_swcs",
-    "/data/disk3/120_130k/v0.81/pruning_swcs",
-    "/data/disk3/recovered_potential_neurons/reconstruction/v0.81/pruning_swcs"
-  ],
-  "app2_temp_dir": "/tmp/neuron-app2-v083",
-  "baseline_root": null,
-  "method_revision": "base-pruning-restored-gemma-soma-seeds-20261112",
-  "validated_baseline_registry": null,
-  "input_mode": "v3d",
-  "neuron_ids": [],
-  "v3d_root": "/mnt/hndb/Cell_Image",
-  "v3d_dir": null,
-  "prepared_root": "./outputs/prepared",
-  "preprocess_workers": 1,
-  "inference_batch_size": 4,
-  "inference_device": "cuda",
-  "gpu_id": 0,
-  "soma_crop_shape": [
-    128,
-    128,
-    128
-  ],
-  "nnunet_executable": "/home/pzy/anaconda3/envs/hb_seg/bin/nnUNetv2_predict",
-  "models": {
-    "soma": {
-      "dataset_id": 206,
-      "dataset_name": "Dataset206_SomaSeg_rotate_labeled_no_bkg",
-      "results": "/data/disk/nnUNet_local/nnUNet_results",
-      "trainer": "nnUNetTrainer",
-      "fold": 0,
-      "checkpoint": "checkpoint_final.pth"
-    },
-    "neurite": {
-      "dataset_id": 169,
-      "dataset_name": "Dataset169_hb_10k",
-      "results": "/data/disk/nnUNet_local/nnUNet_results",
-      "trainer": "nnUNetTrainer",
-      "fold": 0,
-      "checkpoint": "checkpoint_final.pth"
-    }
-  },
-  "previous_app2_dirs": [
-    "/data/disk/C6.0/trace_app2/down_sampled_swcs_app2",
-    "/data/disk2/B4.5/trace_app2/down_sampled_swcs_app2",
-    "/data/disk3/120_130k/trace_app2/down_sampled_swcs_app2",
-    "/data/disk3/recovered_potential_neurons/reconstruction/trace_app2/down_sampled_swcs_app2"
-  ],
-  "previous_app2_coordinates": "native",
-  "mask_mip": {
-    "mode": "multiscale",
-    "thicknesses": [
-      8,
-      16,
-      32
-    ],
-    "overlap": 0.5,
-    "min_axes": 2
-  },
-  "mask_compute_backend": "cuda",
-  "mask_growth_direction": "per_soma_top",
-  "mask_gpu_min_voxels": 262144,
-  "local_pair_mip": {
-    "enabled": true,
-    "max_gap": 70,
-    "segment_length": 12,
-    "margin": 6,
-    "corridor_radius": 3,
-    "min_signal_fraction": 0.85,
-    "max_dark_run": 2
-  }
+  "device": "cuda",
+  "gpu_id": 0
 }
